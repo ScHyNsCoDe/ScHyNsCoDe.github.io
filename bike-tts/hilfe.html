@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike TTS – Hilfe &amp; Support-Chat</title>
+<style>
+  :root {
+    --bg: #0A0A0C;
+    --surface: #14161A;
+    --surface-2: #1C1F26;
+    --border: #262A33;
+    --text: #F2F3F5;
+    --muted: #A2A8B4;
+    --dim: #6C7382;
+    --mint: #3DF2B0;
+    --mint-bg: rgba(61, 242, 176, 0.12);
+    --blue: #6FC3FF;
+    --amber: #F5B041;
+    --amber-bg: rgba(245, 176, 65, 0.12);
+    --danger: #FF6B6B;
+    --danger-bg: rgba(255, 107, 107, 0.12);
+    --user-bubble: #1E3342;
+    --radius: 14px;
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #F4F6F8;
+    --surface: #FFFFFF;
+    --surface-2: #ECEFF3;
+    --border: #D8DDE6;
+    --text: #12151B;
+    --muted: #4B5362;
+    --dim: #6E7685;
+    --mint: #0B8A5D;
+    --mint-bg: rgba(11, 138, 93, 0.10);
+    --blue: #0D6EB8;
+    --amber: #B26A00;
+    --amber-bg: rgba(178, 106, 0, 0.10);
+    --danger: #C0392B;
+    --danger-bg: rgba(192, 57, 43, 0.10);
+    --user-bubble: #DCEEFF;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .brand h1 {
+    font-size: 24px;
+    margin: 0 0 2px;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .pill-btn:hover { border-color: var(--mint); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 16px;
+    margin: 0 0 6px;
+    color: var(--mint);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin: 0 0 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+  }
+  .choice {
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .choice:hover { border-color: var(--blue); }
+  .choice.active {
+    border-color: var(--mint);
+    background: var(--mint-bg);
+  }
+  .choice small {
+    display: block;
+    color: var(--dim);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .result {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 14px;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result.ok { border-color: var(--mint); background: var(--mint-bg); }
+  .result.warn { border-color: var(--amber); background: var(--amber-bg); }
+  .result.no { border-color: var(--danger); background: var(--danger-bg); }
+  .result ul { margin: 8px 0 0; padding-left: 18px; }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--mint); }
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 440px;
+    overflow-y: auto;
+    padding: 4px 2px 12px;
+  }
+  .msg {
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    word-wrap: break-word;
+  }
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--user-bubble);
+  }
+  .msg.note {
+    align-self: center;
+    max-width: 100%;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    padding: 4px 8px;
+  }
+  .msg p { margin: 0 0 6px; }
+  .msg p:last-child { margin-bottom: 0; }
+  .msg ul { margin: 4px 0 6px; padding-left: 18px; }
+  .msg code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    background: rgba(127,127,127,0.16);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .composer {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 14px;
+  }
+  .composer input:focus { outline: 2px solid var(--mint); border-color: transparent; }
+  .send-btn {
+    border: none;
+    background: var(--mint);
+    color: #06130E;
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--dim);
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer {
+    text-align: center;
+    color: var(--dim);
+    font-size: 12.5px;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <h1 id="t-title">Bike TTS – Hilfe &amp; Support</h1>
+      <p id="t-subtitle">Schnellcheck für USB-Verbindung, häufige Fragen &amp; Support-Chat (Stand 0.9.5)</p>
+    </div>
+    <div class="controls">
+      <button class="pill-btn" id="btn-lang" type="button">EN</button>
+      <button class="pill-btn" id="btn-theme" type="button">Hell</button>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="t-usb-title">
+    <h2 id="t-usb-title">USB-Schnellcheck (BES3)</h2>
+    <p class="sub" id="t-usb-sub">Welches Bosch-Bedienelement hast du am Lenker?</p>
+    <div class="grid" id="usb-devices"></div>
+    <p class="sub" id="t-otg-sub" style="margin-top:12px;">Welches Handy nutzt du?</p>
+    <div class="chips" id="usb-phones"></div>
+    <div class="result" id="usb-result" role="status"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-faq-title">
+    <h2 id="t-faq-title">Schnellfragen (sofort, ohne Wartezeit)</h2>
+    <p class="sub" id="t-faq-sub">Tippe auf ein Thema — die Antwort erscheint direkt im Chat unten.</p>
+    <div class="chips" id="faq-chips"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-chat-title">
+    <h2 id="t-chat-title">Support-Chat</h2>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <form class="composer" id="chat-form">
+      <input id="chat-input" type="text" maxlength="1000" autocomplete="off"
+             placeholder="Stelle deine Frage zu Bike TTS …">
+      <button class="send-btn" id="chat-send" type="submit">Senden</button>
+    </form>
+    <div class="actions">
+      <span id="t-privacy-note">Bitte keine persönlichen Daten, Passwörter oder Seriennummern eingeben.</span>
+      <a id="mail-link" href="mailto:ma@oschyns.de">Per E-Mail an ma@oschyns.de →</a>
+    </div>
+  </section>
+
+  <footer id="t-footer">
+    Bike TTS ist eine unabhängige App und nicht mit Robert Bosch GmbH, SRAM oder Shimano verbunden.<br>
+    <a href="datenschutz.html">Datenschutzerklärung</a> · <a href="mailto:ma@oschyns.de">ma@oschyns.de</a>
+  </footer>
+</main>
+
+<script>
+(() => {
+  // Nach dem Deployen des Cloudflare Workers hier die echte URL eintragen:
+  // z. B. "https://bike-tts-chatbot.<dein-name>.workers.dev/chat"
+  const WORKER_URL = "";
+  const SUPPORT_EMAIL = "ma@oschyns.de";
+
+  const browserLang = (navigator.language || "de").toLowerCase().startsWith("en") ? "en" : "de";
+  let lang = browserLang;
+  let selectedDevice = null;
+  let selectedPhone = "auto";
+  let lastQuestion = "";
+  let busy = false;
+  const history = [];
+
+  const COPY = {
+    de: {
+      title: "Bike TTS – Hilfe & Support",
+      subtitle: "Schnellcheck für USB-Verbindung, häufige Fragen & Support-Chat (Stand 0.9.5)",
+      langBtn: "EN",
+      themeToLight: "Hell",
+      themeToDark: "Dunkel",
+      usbTitle: "USB-Schnellcheck (BES3)",
+      usbSub: "Welches Bosch-Bedienelement hast du am Lenker?",
+      otgSub: "Welches Handy nutzt du?",
+      faqTitle: "Schnellfragen (sofort, ohne Wartezeit)",
+      faqSub: "Tippe auf ein Thema — die Antwort erscheint direkt im Chat unten.",
+      chatTitle: "Support-Chat",
+      placeholder: "Stelle deine Frage zu Bike TTS …",
+      send: "Senden",
+      privacy: "Bitte keine persönlichen Daten, Passwörter oder Seriennummern eingeben.",
+      mailLink: "Per E-Mail an ma@oschyns.de →",
+      footer: 'Bike TTS ist eine unabhängige App und nicht mit Robert Bosch GmbH, SRAM oder Shimano verbunden.<br><a href="datenschutz.html">Datenschutzerklärung</a> · <a href="mailto:ma@oschyns.de">ma@oschyns.de</a>',
+      welcome: "Hallo! Wähle oben deinen **USB-Schnellcheck** oder eine **Schnellfrage** — oder stell mir unten einfach deine Frage zu Bike TTS.",
+      thinking: "Denke kurz nach …",
+      notConfigured: "Der Online-KI-Chat ist noch nicht freigeschaltet. Nutze bitte oben den **USB-Schnellcheck** und die **Schnellfragen**, oder sende deine Frage direkt über den E-Mail-Link an `ma@oschyns.de`.",
+      errorFallback: "Der Hilfe-Dienst ist gerade nicht erreichbar. Bitte nutze die Schnellhilfe oben oder schreibe an `ma@oschyns.de`.",
+      checklistHeader: "Checkliste vor dem Verbinden:",
+      checklistCommon: [
+        "E-Bike muss **eingeschaltet** sein.",
+        "Echtes **USB-C-Datenkabel** verwenden (kein reines Ladekabel).",
+        "Gummikappe am Lenker nach der Nutzung wieder **fest schließen**."
+      ],
+      otgAuto: "**USB-OTG:** Bei Samsung & Google Pixel meist automatisch aktiv.",
+      otgManual: "**USB-OTG:** Bei OnePlus / Oppo / Realme / vivo in den Android-Einstellungen **`OTG-Verbindung`** manuell aktivieren.",
+      phones: [
+        { id: "auto", label: "Samsung / Pixel / Sonstiges" },
+        { id: "manual", label: "OnePlus / Oppo / Realme / vivo" }
+      ],
+      devices: [
+        {
+          id: "led-remote",
+          label: "LED Remote",
+          sub: "BRC3610",
+          status: "ok",
+          text: "**Live getestet:** Die USB-C-Diagnosebuchse sitzt direkt am LED Remote unter der Schutzkappe. Öffne in der App `Optionen › Info › USB-Zugriff`."
+        },
+        {
+          id: "purion-200",
+          label: "Purion 200",
+          sub: "Display + Remote",
+          status: "warn",
+          text: "**Noch nicht live verifiziert:** Das Purion 200 hat eine USB-C-Diagnosebuchse unter einer kleinen Gummikappe an der **Unterseite nahe der Lenkerklemme**. Falls eine Geräte-ID erscheint, schick sie gern per E-Mail an `ma@oschyns.de`!"
+        },
+        {
+          id: "grip",
+          label: "SmartphoneGrip",
+          sub: "Handyhalterung",
+          status: "no",
+          text: "**Keine Datenbuchse:** Der USB-Anschluss am SmartphoneGrip lädt nur. Für den USB Bike-Check das Kabel direkt an **LED Remote** oder **Purion 200** anstecken."
+        },
+        {
+          id: "other",
+          label: "Kiox / Mini Remote / Sonstiges",
+          sub: "Ungetestet",
+          status: "warn",
+          text: "**Noch nicht live getestet.** Schließe das Datenkabel direkt an die Diagnosebuchse deines Systems an (nicht an die Handyhalterung). Bei unbekannter USB-ID gern kurze Mail an `ma@oschyns.de`."
+        }
+      ],
+      faqs: [
+        {
+          id: "bt",
+          label: "Bluetooth koppeln",
+          q: "Wie kopple ich mein Bosch-Bike per Bluetooth?",
+          a: "1. Bike in den **Kopplungsmodus** setzen (Ein/Aus-Taste gedrückt halten, bis sie **blau blinkt**).\n2. In Bike TTS unter `Optionen › Bike` auf **Bike suchen** tippen und den Android-Dialog mit **Zulassen** bestätigen.\n3. Nur einschalten reicht oft nicht, wenn dein Handy bereits mit der Bosch Flow-App gekoppelt ist."
+        },
+        {
+          id: "dropper",
+          label: "SRAM AXS Dropper-Akkus",
+          q: "Wie funktionieren die Dropper-Akkus (Stütze & Schalter)?",
+          a: "Bike TTS (`0.9.5`) erkennt **SRAM AXS Dropper Post** (`Stütze`) und **Controller** (`Schalter`) passiv und automatisch im Hintergrund — ohne manuelles Koppeln.\n- Anzeige unter `Dropper-Akkus`, `Optionen › Anzeige`, im Cockpit/Standby und als Widgets.\n- Warnfarbe und einmalige TTS-Warnung richten sich nach dem schlechteren Wert aus Prozent und Spannung.\n- Eine Fernauslösung der Stütze per Bluetooth ist nicht möglich / aus Sicherheitsgründen nicht unterstützt."
+        },
+        {
+          id: "di2",
+          label: "Shimano XTR Di2 Akku?",
+          q: "Warum erscheint mein Shimano XTR Di2 Akku nicht bei den Dropper-Akkus?",
+          a: "Der Akkustand von **Shimano XTR Di2** ist über offenes Bluetooth leider **nicht lesbar** (der Standard-Akkudienst `0x180F` fehlt; herstellereigene Dienste verlangen Authentifizierung). Deshalb ist Shimano Di2 bewusst nicht in `Dropper-Akkus` enthalten."
+        },
+        {
+          id: "tuning",
+          label: "25 km/h / Tuning?",
+          q: "Kann ich per USB die 25-km/h-Grenze anheben?",
+          a: "**Nein.** Die 25-km/h-Abregelung und Region sind von Bosch signiert und stecken fest in der Motor-Firmware. Bike TTS bietet **kein Tuning** und keine Umgehung. Ein `DENIED` (Status 6) im USB-Check ist kein App-Fehler, sondern ein abgelehnter Zugriff des Rades."
+        },
+        {
+          id: "ui",
+          label: "Hellmodus & Fahrmodus",
+          q: "Wie passe ich Fahrmodus und Hell-/Dunkel-Modus an?",
+          a: "Unter `Optionen › Anzeige` kannst du:\n- **Farb-Modus** wählen: `Dunkel`, `Hell`, `Tag / Nacht` (07:00–19:00 hell) oder `Wie Handy`.\n- **Fahrmodus** anpassen: `Minimal`, `Standard`, `Voll` oder eigene Reihenfolge (`▲`/`▼`).\n- **Schnellwechsel:** Langes Drücken auf den großen Tempo-Kreis wechselt direkt durch die Presets.\n- **Akku-Details:** Tippen auf den Akku-Ring öffnet die Detailansicht."
+        },
+        {
+          id: "privacy",
+          label: "Datenschutz & Cloud",
+          q: "Werden meine Daten an einen Server gesendet?",
+          a: "**Nein.** Bike TTS hat keinen eigenen Server, keine Werbung und kein Tracking. Fahrten, GPS und Bike-Werte bleiben lokal auf deinem Telefon.\n- Die **Bosch-eBike-Cloud** ist komplett optional (eigene Client-ID, rein lesend, Tokens verschlüsselt).\n- Dieser Web-Chat ist von der App getrennt.\n- Mehr unter `datenschutz.html`."
+        }
+      ]
+    },
+    en: {
+      title: "Bike TTS – Help & Support",
+      subtitle: "USB quick check, common questions & support chat (v0.9.5)",
+      langBtn: "DE",
+      themeToLight: "Light",
+      themeToDark: "Dark",
+      usbTitle: "USB Quick Check (BES3)",
+      usbSub: "Which Bosch handlebar unit do you have?",
+      otgSub: "Which phone are you using?",
+      faqTitle: "Quick Questions (instant, no wait)",
+      faqSub: "Tap a topic — the answer appears right in the chat below.",
+      chatTitle: "Support Chat",
+      placeholder: "Ask a question about Bike TTS …",
+      send: "Send",
+      privacy: "Please do not enter personal data, passwords, or serial numbers.",
+      mailLink: "Email ma@oschyns.de →",
+      footer: 'Bike TTS is an independent app and is not affiliated with Robert Bosch GmbH, SRAM, or Shimano.<br><a href="datenschutz.html">Privacy Policy</a> · <a href="mailto:ma@oschyns.de">ma@oschyns.de</a>',
+      welcome: "Hi! Use the **USB Quick Check** or **Quick Questions** above — or type your question about Bike TTS below.",
+      thinking: "Thinking …",
+      notConfigured: "The online AI chat is not enabled yet. Please use the **USB Quick Check** and **Quick Questions** above, or email your question to `ma@oschyns.de`.",
+      errorFallback: "The help service is currently unavailable. Please use the quick help above or email `ma@oschyns.de`.",
+      checklistHeader: "Checklist before connecting:",
+      checklistCommon: [
+        "The e-bike must be **switched on**.",
+        "Use a real **USB-C data cable** (not a charge-only cable).",
+        "Close the rubber cover firmly after disconnecting."
+      ],
+      otgAuto: "**USB-OTG:** Usually active automatically on Samsung & Google Pixel.",
+      otgManual: "**USB-OTG:** On OnePlus / Oppo / Realme / vivo, enable **`OTG connection`** manually in Android settings.",
+      phones: [
+        { id: "auto", label: "Samsung / Pixel / Other" },
+        { id: "manual", label: "OnePlus / Oppo / Realme / vivo" }
+      ],
+      devices: [
+        {
+          id: "led-remote",
+          label: "LED Remote",
+          sub: "BRC3610",
+          status: "ok",
+          text: "**Live tested:** The USB-C diagnostic port is directly on the LED Remote under the cover. Open `Options › Info › USB Access` in the app."
+        },
+        {
+          id: "purion-200",
+          label: "Purion 200",
+          sub: "Display + Remote",
+          status: "warn",
+          text: "**Not live-verified yet:** Purion 200 has a USB-C diagnostic port under a small rubber cover on the **underside near the handlebar clamp**. If a device ID appears, please email it to `ma@oschyns.de`!"
+        },
+        {
+          id: "grip",
+          label: "SmartphoneGrip",
+          sub: "Phone mount",
+          status: "no",
+          text: "**Charge-only port:** The USB port on SmartphoneGrip has no data lines. Connect the cable directly to **LED Remote** or **Purion 200** instead."
+        },
+        {
+          id: "other",
+          label: "Kiox / Mini Remote / Other",
+          sub: "Untested",
+          status: "warn",
+          text: "**Not live-verified yet.** Connect your data cable to your system's diagnostic port (not the phone mount). Feel free to email unknown Bosch USB IDs to `ma@oschyns.de`."
+        }
+      ],
+      faqs: [
+        {
+          id: "bt",
+          label: "Pair Bluetooth",
+          q: "How do I pair my Bosch e-bike over Bluetooth?",
+          a: "1. Put the bike into **pairing mode** (hold the power button until it **blinks blue**).\n2. Open `Options › Bike` in Bike TTS, tap **Find bike**, and tap **Allow** on the Android dialog.\n3. Just turning the bike on often isn't enough if your phone is already paired with the Bosch Flow app."
+        },
+        {
+          id: "dropper",
+          label: "SRAM AXS Dropper Batteries",
+          q: "How do dropper post & remote batteries work?",
+          a: "Bike TTS (`0.9.5`) automatically detects **SRAM AXS Dropper Post** and **Controller** passively in the background — no manual pairing needed.\n- Shown in `Dropper Batteries`, `Options › Display`, cockpit/standby, and home-screen widgets.\n- Low-battery color and one-time voice alert use the worse of percentage and voltage.\n- Remote actuation over Bluetooth is not supported for safety reasons."
+        },
+        {
+          id: "di2",
+          label: "Shimano XTR Di2 battery?",
+          q: "Why isn't my Shimano XTR Di2 battery shown in Dropper Batteries?",
+          a: "**Shimano XTR Di2** battery level cannot be read over open Bluetooth (standard battery service `0x180F` is missing; vendor services require authentication). That's why it is intentionally excluded from `Dropper Batteries`."
+        },
+        {
+          id: "tuning",
+          label: "25 km/h / Tuning?",
+          q: "Can I raise the 25 km/h speed limit via USB?",
+          a: "**No.** The speed limit and region are signed by Bosch inside the motor firmware. Bike TTS offers **no tuning** support. A `DENIED` (status 6) response in the USB check is normal and not an app bug."
+        },
+        {
+          id: "ui",
+          label: "Light mode & ride layout",
+          q: "How do I customize the ride view and theme?",
+          a: "Under `Options › Display` you can:\n- Choose **Theme**: `Dark`, `Light`, `Day / Night` (07:00–19:00 light), or `System`.\n- Customize **Ride layout**: `Minimal`, `Standard`, `Full`, or custom module order (`▲`/`▼`).\n- **Quick switch:** Long-press the speed ring to cycle presets.\n- **Battery details:** Tap the battery ring to open the detail dialog."
+        },
+        {
+          id: "privacy",
+          label: "Privacy & Cloud",
+          q: "Does Bike TTS send my data to a server?",
+          a: "**No.** Bike TTS has no own server, no ads, and no tracking. Rides, GPS, and bike data stay on your phone.\n- **Bosch eBike Cloud** is optional (your own client ID, read-only, encrypted tokens).\n- This web chat is separate from the app.\n- See `datenschutz.html` for details."
+        }
+      ]
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // Sichere Mini-Markdown-Ausgabe (immer zuerst HTML escapen → kein XSS)
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function formatInline(s) {
+    let out = escapeHtml(s);
+    out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    return out;
+  }
+
+  function renderMarkdown(text) {
+    const lines = text.split("\n");
+    let html = "";
+    let inList = false;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) {
+        if (inList) { html += "</ul>"; inList = false; }
+        continue;
+      }
+      if (/^[-•]\s+/.test(line)) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += `<li>${formatInline(line.replace(/^[-•]\s+/, ""))}</li>`;
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<p>${formatInline(line)}</p>`;
+      }
+    }
+    if (inList) html += "</ul>";
+    return html || `<p>${formatInline(text)}</p>`;
+  }
+
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.innerHTML = role === "user" ? escapeHtml(text) : renderMarkdown(text);
+    const log = $("chat-log");
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  function updateMailLink() {
+    const devLabel = selectedDevice
+      ? (COPY[lang].devices.find((d) => d.id === selectedDevice)?.label || selectedDevice)
+      : "-";
+    const subject = lang === "en" ? "Bike TTS Support Question" : "Bike TTS Support-Anfrage";
+    const body = lang === "en"
+      ? `Hello,\n\nBosch unit: ${devLabel}\nPhone type: ${selectedPhone}\nApp version: 0.9.5\n\nQuestion:\n${lastQuestion}\n`
+      : `Hallo,\n\nBosch-Bedienelement: ${devLabel}\nHandy-Typ: ${selectedPhone}\nApp-Version: 0.9.5\n\nFrage:\n${lastQuestion}\n`;
+    $("mail-link").href =
+      `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function renderUsbResult() {
+    const t = COPY[lang];
+    const box = $("usb-result");
+    if (!selectedDevice) {
+      box.className = "result";
+      box.innerHTML = "";
+      return;
+    }
+    const dev = t.devices.find((d) => d.id === selectedDevice);
+    if (!dev) return;
+    const otgLine = selectedPhone === "manual" ? t.otgManual : t.otgAuto;
+    const listItems = [...t.checklistCommon, otgLine]
+      .map((item) => `<li>${formatInline(item)}</li>`)
+      .join("");
+    box.className = `result show ${dev.status}`;
+    box.innerHTML = `<p>${formatInline(dev.text)}</p><strong>${escapeHtml(t.checklistHeader)}</strong><ul>${listItems}</ul>`;
+    updateMailLink();
+  }
+
+  function renderUI() {
+    const t = COPY[lang];
+    document.documentElement.lang = lang;
+    $("t-title").textContent = t.title;
+    $("t-subtitle").textContent = t.subtitle;
+    $("btn-lang").textContent = t.langBtn;
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    $("btn-theme").textContent = isDark ? t.themeToLight : t.themeToDark;
+    $("t-usb-title").textContent = t.usbTitle;
+    $("t-usb-sub").textContent = t.usbSub;
+    $("t-otg-sub").textContent = t.otgSub;
+    $("t-faq-title").textContent = t.faqTitle;
+    $("t-faq-sub").textContent = t.faqSub;
+    $("t-chat-title").textContent = t.chatTitle;
+    $("chat-input").placeholder = t.placeholder;
+    $("chat-send").textContent = t.send;
+    $("t-privacy-note").textContent = t.privacy;
+    $("mail-link").textContent = t.mailLink;
+    $("t-footer").innerHTML = t.footer;
+
+    const devWrap = $("usb-devices");
+    devWrap.innerHTML = "";
+    for (const d of t.devices) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice" + (selectedDevice === d.id ? " active" : "");
+      btn.innerHTML = `<strong>${escapeHtml(d.label)}</strong><small>${escapeHtml(d.sub)}</small>`;
+      btn.addEventListener("click", () => {
+        selectedDevice = d.id;
+        renderUI();
+      });
+      devWrap.appendChild(btn);
+    }
+
+    const phoneWrap = $("usb-phones");
+    phoneWrap.innerHTML = "";
+    for (const p of t.phones) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (selectedPhone === p.id ? " active" : "");
+      if (selectedPhone === p.id) {
+        btn.style.borderColor = "var(--mint)";
+        btn.style.background = "var(--mint-bg)";
+      }
+      btn.textContent = p.label;
+      btn.addEventListener("click", () => {
+        selectedPhone = p.id;
+        renderUI();
+      });
+      phoneWrap.appendChild(btn);
+    }
+
+    const faqWrap = $("faq-chips");
+    faqWrap.innerHTML = "";
+    for (const f of t.faqs) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = f.label;
+      btn.addEventListener("click", () => {
+        lastQuestion = f.q;
+        addMessage("user", f.q);
+        addMessage("bot", f.a);
+        history.push({ role: "user", text: f.q }, { role: "assistant", text: f.a });
+        updateMailLink();
+      });
+      faqWrap.appendChild(btn);
+    }
+
+    renderUsbResult();
+    updateMailLink();
+  }
+
+  async function handleSend(e) {
+    e.preventDefault();
+    if (busy) return;
+    const input = $("chat-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = "";
+    lastQuestion = text;
+    addMessage("user", text);
+    history.push({ role: "user", text });
+    updateMailLink();
+
+    const t = COPY[lang];
+    if (!WORKER_URL) {
+      addMessage("bot", t.notConfigured);
+      return;
+    }
+
+    busy = true;
+    $("chat-send").disabled = true;
+    const pending = addMessage("note", t.thinking);
+
+    try {
+      const resp = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang,
+          messages: history.slice(-8)
+        })
+      });
+      const data = await resp.json().catch(() => null);
+      pending.remove();
+      if (!resp.ok || !data || !data.reply) {
+        addMessage("bot", (data && data.error) || t.errorFallback);
+      } else {
+        addMessage("bot", data.reply);
+        history.push({ role: "assistant", text: data.reply });
+      }
+    } catch {
+      pending.remove();
+      addMessage("bot", t.errorFallback);
+    } finally {
+      busy = false;
+      $("chat-send").disabled = false;
+      input.focus();
+    }
+  }
+
+  $("btn-lang").addEventListener("click", () => {
+    lang = lang === "de" ? "en" : "de";
+    renderUI();
+  });
+
+  $("btn-theme").addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+    renderUI();
+  });
+
+  $("chat-form").addEventListener("submit", handleSend);
+
+  renderUI();
+  addMessage("bot", COPY[lang].welcome);
+})();
+</script>
+</body>
+</html>
