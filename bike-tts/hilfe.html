@@ -541,6 +541,7 @@
     let out = escapeHtml(s);
     out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
     return out;
   }
 
@@ -554,9 +555,9 @@
         if (inList) { html += "</ul>"; inList = false; }
         continue;
       }
-      if (/^[-•]\s+/.test(line)) {
+      if (/^[-•*]\s+/.test(line)) {
         if (!inList) { html += "<ul>"; inList = true; }
-        html += `<li>${formatInline(line.replace(/^[-•]\s+/, ""))}</li>`;
+        html += `<li>${formatInline(line.replace(/^[-•*]\s+/, ""))}</li>`;
       } else {
         if (inList) { html += "</ul>"; inList = false; }
         html += `<p>${formatInline(line)}</p>`;
